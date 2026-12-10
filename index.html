@@ -4,140 +4,153 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Bowl Pick'em</title>
-<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
 <style>
   :root {
     --ink: #07061a;
-    --cab: #14123a;
+    --cab: #16143f;
     --marquee: #ffd23f;
-    --neon-pink: #ff3d9a;
-    --neon-cyan: #3ddbd9;
-    --win: #7dff7a;
-    --lose: #ff5566;
-    --dim: #8c86b8;
-    --text: #f2f0ff;
+    --pink: #ff4fa3;
+    --cyan: #5fe6e4;
+    --win: #5dff8a;
+    --win-bg: rgba(93, 255, 138, .18);
+    --lose: #ff6b7a;
+    --lose-bg: rgba(255, 107, 122, .18);
+    --dim: #c9c3ee;
+    --text: #ffffff;
   }
   * { box-sizing: border-box; }
   body {
     margin: 0; min-height: 100vh; color: var(--text);
-    font-family: 'VT323', monospace; font-size: 21px;
+    font-family: 'Atkinson Hyperlegible', Arial, sans-serif;
+    font-size: 26px; line-height: 1.4;
     background: radial-gradient(ellipse at top, #2a1560 0%, var(--ink) 70%);
   }
-  /* CRT scanlines over everything */
   body::after {
     content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 99;
-    background: repeating-linear-gradient(0deg, rgba(0,0,0,.18) 0 2px, transparent 2px 4px);
+    background: repeating-linear-gradient(0deg, rgba(0,0,0,.08) 0 2px, transparent 2px 4px);
   }
-  header {
-    text-align: center; padding: 22px 12px 8px;
-  }
+  header { text-align: center; padding: 26px 12px 10px; }
   .marquee {
-    display: inline-block; padding: 12px 22px 10px;
-    background: var(--cab); border: 4px solid var(--marquee);
-    box-shadow: 0 0 18px rgba(255,210,63,.45), inset 0 0 18px rgba(255,210,63,.15);
+    display: inline-block; padding: 16px 26px 14px;
+    background: var(--cab); border: 5px solid var(--marquee);
+    box-shadow: 0 0 22px rgba(255, 210, 63, .45);
   }
   h1 {
-    margin: 0; font-family: 'Press Start 2P', monospace; font-size: clamp(14px, 4vw, 24px);
-    color: var(--marquee); text-shadow: 3px 3px 0 var(--neon-pink);
-    letter-spacing: 1px;
+    margin: 0; font-family: 'Press Start 2P', monospace; font-size: clamp(20px, 5vw, 32px);
+    color: var(--marquee); text-shadow: 4px 4px 0 var(--pink); line-height: 1.3;
   }
-  .sub { margin-top: 10px; color: var(--neon-cyan); font-size: 20px; }
-  nav {
-    display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; margin: 18px 0 8px;
-  }
+  nav { display: flex; justify-content: center; flex-wrap: wrap; gap: 14px; margin: 22px 0 10px; }
   nav button {
-    font-family: 'Press Start 2P', monospace; font-size: 11px;
-    background: var(--cab); color: var(--neon-cyan);
-    border: 3px solid var(--neon-cyan); padding: 11px 14px; cursor: pointer;
-    box-shadow: 4px 4px 0 var(--neon-pink);
+    font-family: 'Press Start 2P', monospace; font-size: 14px; line-height: 1.5;
+    background: var(--cab); color: var(--cyan);
+    border: 4px solid var(--cyan); padding: 16px 18px; cursor: pointer;
+    box-shadow: 5px 5px 0 var(--pink);
   }
   nav button:hover { color: var(--marquee); border-color: var(--marquee); }
-  nav button[aria-selected="true"] {
-    background: var(--neon-cyan); color: var(--ink);
-    box-shadow: 4px 4px 0 var(--marquee);
-  }
-  nav button:focus-visible { outline: 3px dashed var(--marquee); outline-offset: 3px; }
-  main { max-width: 1000px; margin: 0 auto; padding: 8px 14px 60px; }
+  nav button[aria-selected="true"] { background: var(--cyan); color: var(--ink); box-shadow: 5px 5px 0 var(--marquee); }
+  :focus-visible { outline: 4px dashed var(--marquee); outline-offset: 4px; }
+  main { max-width: 1100px; margin: 0 auto; padding: 10px 16px 70px; }
   .panel {
-    background: var(--cab); border: 3px solid var(--neon-pink);
-    box-shadow: 6px 6px 0 #000; padding: 14px; margin-bottom: 14px;
+    background: var(--cab); border: 4px solid var(--pink);
+    box-shadow: 7px 7px 0 #000; padding: 18px; margin-bottom: 20px;
   }
-  .round-title {
-    font-family: 'Press Start 2P', monospace; font-size: 12px; color: var(--marquee);
-    margin: 22px 0 10px; line-height: 1.6;
+  .section {
+    font-family: 'Press Start 2P', monospace; font-size: 17px; line-height: 1.6;
+    color: var(--marquee); margin: 30px 0 14px;
   }
-  .game {
-    display: grid; grid-template-columns: 70px 1fr; gap: 14px; align-items: center;
-  }
+  .flash { border-color: var(--win); color: var(--win); font-size: 28px; font-weight: 700; }
+
+  /* Schedule */
+  .game { display: grid; grid-template-columns: 110px 1fr; gap: 18px; align-items: center; }
   .bowl-logo {
-    width: 70px; height: 70px; border: 2px dashed var(--dim);
+    width: 110px; height: 110px; border: 3px dashed var(--dim);
     display: flex; align-items: center; justify-content: center; overflow: hidden;
-    background: #0d0b2b; color: var(--dim); font-size: 14px; text-align: center;
+    background: #0d0b2b; color: var(--dim); font-family: 'Press Start 2P', monospace; font-size: 11px; text-align: center;
   }
   .bowl-logo img { width: 100%; height: 100%; object-fit: contain; }
-  .bowl-name { font-size: 22px; color: var(--marquee); line-height: 1.1; }
-  .kick { color: var(--neon-cyan); font-size: 19px; }
-  .team {
-    display: flex; align-items: center; gap: 8px; font-size: 20px; min-height: 30px;
-  }
-  .team img, .logo { width: 28px; height: 28px; object-fit: contain; flex: 0 0 28px; }
-  .team .rec { color: var(--dim); }
-  .team.won { color: var(--win); }
-  .team.won::after { content: " ◀ WINNER"; font-family: 'Press Start 2P', monospace; font-size: 9px; color: var(--win); }
-  .result { color: var(--win); font-size: 19px; margin-top: 4px; }
+  .bowl-name { font-size: 32px; font-weight: 700; color: var(--marquee); line-height: 1.2; }
+  .kick { color: var(--cyan); font-size: 24px; margin-bottom: 6px; }
+  .team { display: flex; align-items: center; gap: 12px; font-size: 28px; min-height: 48px; }
+  .logo { width: 48px; height: 48px; object-fit: contain; flex: 0 0 48px; }
+  .rec { color: var(--dim); font-size: 24px; }
+  .team.won { color: var(--win); font-weight: 700; }
+  .team.won::after { content: " WINNER"; font-family: 'Press Start 2P', monospace; font-size: 11px; color: var(--win); }
   .pending-slot { color: var(--dim); font-style: italic; }
-  .choices { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+  .result { color: var(--win); font-size: 26px; font-weight: 700; margin-top: 6px; }
+
+  /* Picks */
+  .field-label { display: block; font-family: 'Press Start 2P', monospace; font-size: 13px; line-height: 1.6; color: var(--cyan); margin: 0 0 10px; }
+  input[type="text"], input[type="number"] {
+    width: 100%; font-family: 'Atkinson Hyperlegible', Arial, sans-serif; font-size: 28px; color: var(--text);
+    background: #0d0b2b; border: 3px solid var(--cyan); padding: 12px 14px;
+  }
+  .choices { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 12px; }
   .choices button {
-    font-family: 'VT323', monospace; font-size: 20px; color: var(--text);
-    background: #0d0b2b; border: 2px solid var(--neon-cyan); padding: 6px 10px;
-    display: flex; align-items: center; gap: 8px; cursor: pointer;
+    font-family: 'Atkinson Hyperlegible', Arial, sans-serif; font-size: 26px; color: var(--text); text-align: left;
+    background: #0d0b2b; border: 3px solid var(--cyan); padding: 12px 16px; cursor: pointer;
+    display: flex; align-items: center; gap: 12px; min-height: 76px; flex: 1 1 320px;
   }
   .choices button:hover { border-color: var(--marquee); }
   .choices button.sel {
-    background: var(--neon-pink); border-color: var(--marquee); color: var(--ink);
-    box-shadow: 0 0 12px var(--neon-pink);
+    background: var(--pink); border-color: var(--marquee); color: var(--ink); font-weight: 700;
+    box-shadow: 0 0 16px var(--pink);
   }
-  .choices button:focus-visible { outline: 3px dashed var(--marquee); outline-offset: 2px; }
+  .choices button .logo { width: 56px; height: 56px; flex-basis: 56px; }
   .locked {
-    margin-top: 8px; color: var(--lose); border: 2px solid var(--lose);
-    padding: 6px 10px; font-size: 19px; background: rgba(255,85,102,.08);
+    margin-top: 12px; color: var(--lose); border: 3px solid var(--lose);
+    padding: 12px 14px; font-size: 26px; font-weight: 700; background: var(--lose-bg);
   }
-  .note { margin-top: 8px; color: var(--dim); font-size: 19px; }
-  label { display: block; font-family: 'Press Start 2P', monospace; font-size: 10px; color: var(--neon-cyan); margin: 10px 0 6px; }
-  input[type="text"], input[type="number"] {
-    width: 100%; font-family: 'VT323', monospace; font-size: 22px; color: var(--text);
-    background: #0d0b2b; border: 2px solid var(--neon-cyan); padding: 8px 10px;
-  }
-  input:focus { outline: 3px dashed var(--marquee); outline-offset: 2px; }
+  .note { margin-top: 10px; color: var(--dim); font-size: 24px; }
   .submit {
-    margin-top: 16px; font-family: 'Press Start 2P', monospace; font-size: 12px;
-    background: var(--marquee); color: var(--ink); border: 3px solid #000;
-    padding: 14px 18px; cursor: pointer; box-shadow: 5px 5px 0 var(--neon-pink);
+    margin-top: 22px; width: 100%; font-family: 'Press Start 2P', monospace; font-size: 18px; line-height: 1.5;
+    background: var(--marquee); color: var(--ink); border: 4px solid #000;
+    padding: 20px 18px; cursor: pointer; box-shadow: 6px 6px 0 var(--pink);
   }
   .submit:disabled { opacity: .5; cursor: not-allowed; }
-  .msg { margin-top: 12px; font-size: 21px; min-height: 26px; }
+  .msg { margin-top: 16px; font-size: 28px; min-height: 36px; font-weight: 700; }
   .msg.err { color: var(--lose); }
   .msg.ok { color: var(--win); }
-  table { width: 100%; border-collapse: collapse; }
-  th, td { padding: 8px 6px; text-align: left; border-bottom: 1px dashed #3c3670; }
-  th { font-family: 'Press Start 2P', monospace; font-size: 10px; color: var(--marquee); }
+
+  /* Standings */
+  .legend { color: var(--dim); font-size: 24px; margin-bottom: 14px; }
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; min-width: 560px; }
+  th, td { padding: 14px 10px; text-align: left; border-bottom: 2px dashed #3c3670; font-size: 28px; }
+  th { font-family: 'Press Start 2P', monospace; font-size: 12px; line-height: 1.6; color: var(--marquee); }
   td.num, th.num { text-align: right; }
   tr.erow { cursor: pointer; }
-  tr.erow:hover td { background: rgba(61,219,217,.08); }
-  tr.erow td:first-child { color: var(--marquee); }
-  .detail td { background: #0d0b2b; }
-  .pick-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 6px 14px; }
-  .pick-row { display: flex; gap: 8px; align-items: center; font-size: 19px; }
-  .st-correct { color: var(--win); }
-  .st-incorrect { color: var(--lose); }
-  .st-pending { color: var(--neon-cyan); }
-  .st-loss { color: var(--lose); }
-  .st-none { color: var(--dim); }
-  .legend { color: var(--dim); font-size: 18px; margin: 4px 0 10px; }
-  .status-line { text-align: center; color: var(--dim); font-size: 18px; margin-top: 18px; }
-  @media (max-width: 560px) {
+  tr.erow:hover td, tr.erow:focus td { background: rgba(95, 230, 228, .1); }
+  tr.erow td.name { font-weight: 700; color: var(--cyan); text-decoration: underline; text-underline-offset: 4px; }
+  .detail td { background: #0d0b2b; padding: 16px; }
+  .detail-grid { display: grid; gap: 14px; }
+  .pick-card { border: 4px solid var(--dim); padding: 14px 16px; background: #14123a; }
+  .pick-card.win { border-color: var(--win); background: var(--win-bg); }
+  .pick-card.lose { border-color: var(--lose); background: var(--lose-bg); }
+  .pick-card.pend { border-color: var(--dim); }
+  .pick-head { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px 14px; align-items: baseline; }
+  .pick-head b { font-size: 26px; color: var(--marquee); }
+  .badge { font-family: 'Press Start 2P', monospace; font-size: 12px; padding: 8px 10px; border: 3px solid currentColor; }
+  .win .badge { color: var(--win); }
+  .lose .badge { color: var(--lose); }
+  .pend .badge { color: var(--dim); }
+  .chips { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 10px; }
+  .chip {
+    display: inline-flex; align-items: center; gap: 10px; font-size: 26px;
+    padding: 8px 12px; border: 3px solid #3c3670; background: #0d0b2b; flex-wrap: wrap;
+  }
+  .chip.picked { border-color: var(--marquee); font-weight: 700; }
+  .chip b { font-size: 20px; color: var(--marquee); width: 100%; }
+  .chip.empty { color: var(--dim); font-style: italic; }
+  .res { margin-top: 10px; font-size: 24px; color: var(--dim); }
+
+  .status-line { text-align: center; color: var(--dim); font-size: 22px; margin-top: 18px; }
+  @media (max-width: 600px) {
+    body { font-size: 24px; }
     .game { grid-template-columns: 1fr; }
-    .bowl-logo { width: 56px; height: 56px; }
+    .bowl-logo { width: 80px; height: 80px; }
+    nav button { font-size: 12px; padding: 14px 12px; }
+    .choices button { flex: 1 1 100%; }
   }
   @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 </style>
@@ -146,31 +159,32 @@
 
 <header>
   <div class="marquee"><h1>BOWL PICK'EM</h1></div>
-  <div class="sub" id="updated">loading...</div>
 </header>
 
 <nav role="tablist">
-  <button role="tab" data-view="schedule" aria-selected="false">SCHEDULE</button>
-  <button role="tab" data-view="standings" aria-selected="false">STANDINGS</button>
-  <button role="tab" data-view="picks" aria-selected="false">MAKE PICKS</button>
+  <button role="tab" data-view="schedule" aria-selected="false">BOWL GAME SCHEDULE</button>
+  <button role="tab" data-view="standings" aria-selected="false">PICK 'EM STANDINGS</button>
+  <button role="tab" data-view="picks" aria-selected="false">MAKE YOUR PICKS</button>
 </nav>
 
-<main id="app"></main>
+<main id="app"><div class="panel">Loading...</div></main>
+<div class="status-line" id="updated"></div>
 
 <script>
   // ============ CONFIG ============
   // Paste the web app URL from Apps Script (Deploy > Manage deployments) here.
-  const API_URL = 'https://script.google.com/macros/s/AKfycbxtVtCQLFPzUUbOnmy7TKmBwjwuMm2LfjkdUuxPY0BEXhMOqXMxv8uk53rwb8bP8JOb/exec';
+  const API_URL = 'PASTE_APPS_SCRIPT_WEB_APP_URL_HERE';
   const REFRESH_MS = 2 * 60 * 1000;
 
   const ROUND_NAME = {
     R1: 'CFP FIRST ROUND', BOWL: 'BOWL GAMES', QF: 'CFP QUARTERFINALS',
     SF: 'CFP SEMIFINALS', CHAMP: 'CFP NATIONAL CHAMPIONSHIP',
   };
-  const POINTS = { BOWL: 1, R1: 1, QF: 2, SF: 3, CHAMP: 4 };
+  const ROUND_ORDER = { BOWL: 0, R1: 1, QF: 2, SF: 3, CHAMP: 4 };
 
   let DATA = null;
   let picks = {};   // gameId -> team id, for the picks form
+  let flash = '';   // message shown once on the standings page after submitting
   let view = 'schedule';
 
   const $ = id => document.getElementById(id);
@@ -199,8 +213,13 @@
   }
   function bowlLogo(g) {
     return g.bowlLogo
-      ? `<img src="${esc(g.bowlLogo)}" alt="" onerror="this.parentNode.textContent='BOWL'">`
+      ? `<img src="${esc(g.bowlLogo)}" alt="${esc(g.bowlName)} logo" onerror="this.parentNode.textContent='BOWL'">`
       : 'BOWL';
+  }
+  // Regular bowls first (by kickoff), then the CFP games in round order.
+  function pickOrder() {
+    return [...DATA.games].sort((a, b) =>
+      (ROUND_ORDER[a.round] - ROUND_ORDER[b.round]) || (new Date(a.kickoff) - new Date(b.kickoff)));
   }
 
   // Which teams can this game's pick be, given the entrant's picks so far?
@@ -222,10 +241,10 @@
     try {
       const res = await fetch(API_URL);
       DATA = await res.json();
-      $('updated').textContent = 'Updated ' + new Date(DATA.generated).toLocaleTimeString('en-US', { timeZone: 'America/New_York', hour: 'numeric', minute: '2-digit' }) + ' ET';
+      $('updated').textContent = 'Last updated ' + new Date(DATA.generated).toLocaleTimeString('en-US', { timeZone: 'America/New_York', hour: 'numeric', minute: '2-digit' }) + ' ET';
       render();
     } catch (e) {
-      $('updated').textContent = 'Could not load data. Check the API_URL in index.html.';
+      $('updated').textContent = 'Could not load the latest data. Check the API_URL in index.html.';
     }
   }
 
@@ -236,14 +255,15 @@
     else renderPicks();
   }
 
-  /* ---------- SCHEDULE ---------- */
+  /* ---------- BOWL GAME SCHEDULE ---------- */
   function renderSchedule() {
     const games = [...DATA.games].sort((a, b) => new Date(a.kickoff) - new Date(b.kickoff));
     let html = '', last = '';
     games.forEach(g => {
-      if (g.round !== last) { html += `<div class="round-title">${ROUND_NAME[g.round]}</div>`; last = g.round; }
+      const grp = g.round === 'BOWL' ? 'BOWL GAMES' : 'CFP PLAYOFF GAMES';
+      if (grp !== last) { html += `<h2 class="section">${grp}</h2>`; last = grp; }
       const slot = (team, feeder) => team
-        ? `<div class="team ${g.final && g.winner === team ? 'won' : ''}">${logoImg(team)}${teamLabel(team)}</div>`
+        ? `<div class="team ${g.final && g.winner === team ? 'won' : ''}">${logoImg(team)}<span>${teamLabel(team)}</span></div>`
         : `<div class="team pending-slot">Winner of ${esc(gameName(feeder))}</div>`;
       const result = g.final ? `<div class="result">FINAL: ${esc(g.resultText)}</div>` : '';
       html += `<div class="panel game">
@@ -259,42 +279,59 @@
     $('app').innerHTML = html;
   }
 
-  /* ---------- STANDINGS ---------- */
+  /* ---------- PICK 'EM STANDINGS ---------- */
   function renderStandings() {
+    let html = '';
+    if (flash) html += `<div class="panel flash">${esc(flash)}</div>`;
     if (!DATA.entries.length) {
-      $('app').innerHTML = '<div class="panel">No entries yet. Be the first on the MAKE PICKS tab.</div>';
+      $('app').innerHTML = html + '<div class="panel">No entries yet. Be the first on MAKE YOUR PICKS.</div>';
       return;
     }
-    const legend = '<div class="legend">Pts = points so far. Left = points still possible. Max = best possible total. TB = tiebreaker: points off from the championship game total (lower is better). Click a name to see their picks.</div>';
     const rows = DATA.entries.map((e, i) => `
-      <tr class="erow" data-i="${i}">
-        <td>${i + 1}</td><td>${esc(e.name)}</td>
-        <td class="num">${e.points}</td><td class="num">${e.remaining}</td>
-        <td class="num">${e.maxPossible}</td><td class="num">${e.tiebreakDiff ?? '—'}</td>
+      <tr class="erow" data-i="${i}" tabindex="0">
+        <td>${i + 1}</td>
+        <td class="name">${esc(e.name)}</td>
+        <td class="num">${e.points}</td>
+        <td class="num">${e.maxPossible}</td>
+        <td class="num">${e.champGuess ?? '—'}</td>
       </tr>
-      <tr class="detail" id="d${i}" hidden><td colspan="6">${detailHTML(e)}</td></tr>`).join('');
-    $('app').innerHTML = `<div class="panel">${legend}<table>
-      <thead><tr><th>#</th><th>Entrant</th><th class="num">Pts</th><th class="num">Left</th><th class="num">Max</th><th class="num">TB</th></tr></thead>
-      <tbody>${rows}</tbody></table></div>`;
+      <tr class="detail" id="d${i}" hidden><td colspan="5">${detailHTML(e)}</td></tr>`).join('');
+    html += `<div class="panel">
+      <div class="legend">Points: correct picks so far. Max: most points still possible. Tiebreaker: the total points each person guessed for the championship game. Tap a name to see every pick.</div>
+      <div class="table-wrap"><table>
+        <thead><tr><th>#</th><th>Entrant</th><th class="num">Points</th><th class="num">Max</th><th class="num">Tiebreaker</th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table></div></div>`;
+    $('app').innerHTML = html;
   }
 
   function detailHTML(e) {
-    const label = { correct: ['✔', 'st-correct', 'correct'], incorrect: ['✘', 'st-incorrect', 'wrong'],
-      pending: ['…', 'st-pending', 'pending'], loss: ['✘', 'st-loss', 'locked: recorded as loss'],
-      none: ['—', 'st-none', 'no pick'] };
-    const items = e.picks.map(p => {
-      const g = gameById(p.gameId);
-      const [sym, cls, word] = label[p.status];
-      const pickText = p.pick && p.pick !== 'LOCKED' && p.pick !== 'NOPICK' ? teamName(p.pick) : word;
-      return `<div class="pick-row"><span class="${cls}">${sym}</span>
-        <span>${esc(g ? g.bowlName : p.gameId)}: <b>${esc(pickText)}</b></span></div>`;
-    }).join('');
-    return `<div class="pick-grid">${items}</div>`;
+    const status = {
+      correct: ['win', 'RIGHT'], incorrect: ['lose', 'WRONG'],
+      loss: ['lose', 'LOCKED: LOSS'], pending: ['pend', 'NOT YET'], none: ['pend', 'NO PICK'],
+    };
+    const items = e.picks
+      .map(p => ({ p, g: gameById(p.gameId) }))
+      .filter(x => x.g)
+      .sort((x, y) => new Date(x.g.kickoff) - new Date(y.g.kickoff));
+    const chip = (id, p) => {
+      if (!id) return '<span class="chip empty">TBD</span>';
+      const picked = id === p.pick;
+      return `<span class="chip ${picked ? 'picked' : ''}">${logoImg(id)}<span>${esc(teamName(id))}</span>${picked ? '<b>THEIR PICK</b>' : ''}</span>`;
+    };
+    return '<div class="detail-grid">' + items.map(({ p, g }) => {
+      const [cls, word] = status[p.status];
+      return `<div class="pick-card ${cls}">
+        <div class="pick-head"><b>${esc(g.bowlName)}</b><span class="badge">${word}</span></div>
+        <div class="chips">${chip(p.a, p)}${chip(p.b, p)}</div>
+        ${g.final ? `<div class="res">Final: ${esc(g.resultText)}</div>` : ''}
+      </div>`;
+    }).join('') + '</div>';
   }
 
-  /* ---------- PICKS ---------- */
+  /* ---------- MAKE YOUR PICKS ---------- */
   function purgeInvalid() {
-    DATA.games.forEach(g => {
+    pickOrder().forEach(g => {
       const r = resolve(g, picks);
       if (!r.locked && picks[g.gameId] && !r.opts.includes(picks[g.gameId])) delete picks[g.gameId];
     });
@@ -302,24 +339,32 @@
 
   function renderPicks() {
     purgeInvalid();
+    flash = '';
     const prevName = $('name') ? $('name').value : '';
     const prevChamp = $('champ') ? $('champ').value : '';
-    const games = [...DATA.games].sort((a, b) => new Date(a.kickoff) - new Date(b.kickoff));
-    let html = '', last = '';
-    games.forEach(g => {
-      if (g.round !== last) { html += `<div class="round-title">${ROUND_NAME[g.round]}</div>`; last = g.round; }
+
+    let html = `<div class="panel">
+        <label class="field-label" for="name">YOUR ENTRY NAME</label>
+        <input type="text" id="name" maxlength="40" placeholder="Type your name" autocomplete="off">
+        <div class="note">Pick one winner in each game. Each game locks at kickoff. Submission is final.</div>
+      </div>`;
+
+    let last = '';
+    pickOrder().forEach(g => {
+      const grp = g.round === 'BOWL' ? 'BOWL GAMES' : 'CFP PLAYOFF GAMES';
+      if (grp !== last) { html += `<h2 class="section">${grp}</h2>`; last = grp; }
       const r = resolve(g, picks);
       let body;
       if (r.locked) {
-        body = `<div class="locked">PAST GAMETIME. This game is recorded as a loss.</div>`;
+        body = `<div class="locked">PAST KICKOFF. This game is recorded as a loss.</div>`;
       } else if (!r.opts.length && r.waiting.length) {
-        body = `<div class="note">Pick ${r.waiting.map(f => esc(gameName(f))).join(' and ')} first.</div>`;
+        body = `<div class="note">First pick ${r.waiting.map(f => esc(gameName(f))).join(' and ')}, then come back to this game.</div>`;
       } else if (!r.opts.length) {
-        body = `<div class="note">Not available. The earlier game was locked, so this one is recorded as a loss.</div>`;
+        body = `<div class="note">Not available. An earlier game was locked, so this one is recorded as a loss.</div>`;
       } else {
         body = `<div class="choices">${r.opts.map(id => `
-          <button data-game="${esc(g.gameId)}" data-team="${esc(id)}" class="${picks[g.gameId] === id ? 'sel' : ''}"
-            aria-pressed="${picks[g.gameId] === id}">${logoImg(id)}${teamLabel(id)}</button>`).join('')}</div>`;
+          <button type="button" data-game="${esc(g.gameId)}" data-team="${esc(id)}" class="${picks[g.gameId] === id ? 'sel' : ''}"
+            aria-pressed="${picks[g.gameId] === id}">${logoImg(id)}<span>${teamLabel(id)}</span></button>`).join('')}</div>`;
       }
       html += `<div class="panel game">
         <div class="bowl-logo">${bowlLogo(g)}</div>
@@ -327,17 +372,13 @@
         <div class="kick">${fmtTime(g.kickoff)}</div>${body}</div></div>`;
     });
 
-    html = `<div class="panel">
-        <label for="name">ENTRY NAME</label>
-        <input type="text" id="name" maxlength="40" placeholder="Your name or team name">
-        <label for="champ">CHAMPIONSHIP TOTAL POINTS (BOTH TEAMS COMBINED)</label>
-        <input type="number" id="champ" min="0" placeholder="e.g. 52">
-        <div class="note">Submission is final. Each game locks at kickoff.</div>
-      </div>` + html + `
-      <div class="panel">
-        <button class="submit" id="submit">SUBMIT ENTRY</button>
-        <div class="msg" id="msg"></div>
+    html += `<div class="panel">
+        <label class="field-label" for="champ">TIEBREAKER: TOTAL POINTS IN THE CHAMPIONSHIP GAME (BOTH TEAMS COMBINED)</label>
+        <input type="number" id="champ" min="0" inputmode="numeric" placeholder="e.g. 52">
+        <button class="submit" id="submit" type="button">SUBMIT MY PICKS</button>
+        <div class="msg" id="msg" role="status"></div>
       </div>`;
+
     $('app').innerHTML = html;
     if (prevName) $('name').value = prevName;
     if (prevChamp) $('champ').value = prevChamp;
@@ -349,14 +390,14 @@
     const champ = $('champ').value;
     const say = (t, cls) => { $('msg').textContent = t; $('msg').className = 'msg ' + (cls || ''); };
 
-    if (!name) return say('Enter an entry name.', 'err');
-    if (champ === '') return say('Enter your championship total points guess.', 'err');
-    for (const g of DATA.games) {
+    if (!name) return say('Type your entry name at the top of the page.', 'err');
+    for (const g of pickOrder()) {
       const r = resolve(g, picks);
       if (!r.locked && r.opts.length && !picks[g.gameId]) {
         return say(`Pick a winner for ${g.bowlName}.`, 'err');
       }
     }
+    if (champ === '') return say('Enter your tiebreaker: total points in the championship game.', 'err');
 
     btn.disabled = true; say('Submitting...');
     try {
@@ -367,8 +408,10 @@
       });
       const out = await res.json();
       if (out.ok) {
-        say('Entry submitted! Submissions are final. Check the STANDINGS tab.', 'ok');
-        btn.textContent = 'SUBMITTED';
+        // Clear the picks so the next person starts fresh, then go to the standings.
+        picks = {};
+        flash = 'Your entry was submitted. Good luck! Submissions are final.';
+        location.hash = 'standings';
         await load();
       } else {
         say(out.error, 'err');
@@ -397,12 +440,19 @@
     if (e.target.id === 'submit') submitEntry();
   });
 
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && e.target.matches && e.target.matches('tr.erow')) {
+      e.target.click();
+    }
+  });
+
   document.querySelectorAll('nav button').forEach(b => {
     b.addEventListener('click', () => { location.hash = b.dataset.view; });
   });
 
   function setView() {
-    view = ['schedule', 'standings', 'picks'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'schedule';
+    const h = location.hash.slice(1);
+    view = ['schedule', 'standings', 'picks'].includes(h) ? h : 'schedule';
     document.querySelectorAll('nav button').forEach(b =>
       b.setAttribute('aria-selected', String(b.dataset.view === view)));
     render();
