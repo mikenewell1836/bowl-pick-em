@@ -76,8 +76,11 @@
   .rec { color: var(--dim); font-size: 32px; }
   .team.won { color: var(--win); }
   .team.won::after { content: " WINNER"; font-family: 'Press Start 2P', monospace; font-size: 11px; color: var(--win); }
+  .team.lost { color: var(--lose); }
+  .team .score { margin-left: auto; font-size: 46px; font-weight: 400; color: inherit; padding-left: 16px; }
+  .pick-line.right { color: var(--win); }
+  .pick-line.wrong { color: var(--lose); }
   .pending-slot { color: var(--dim); font-style: italic; }
-  .result { color: var(--win); font-size: 36px; margin-top: 6px; }
   .picked-by {
     margin-top: 14px; border-top: 3px dashed #3c3670; padding-top: 12px;
   }
@@ -274,8 +277,10 @@
         (groups[p.pick] = groups[p.pick] || []).push(e.name);
       }
     });
-    const lines = Object.keys(groups).map(id =>
-      `<div class="pick-line">${logoImg(id)} <b>${esc(teamName(id))}</b>: ${groups[id].map(esc).join(', ')}</div>`);
+    const lines = Object.keys(groups).map(id => {
+      const cls = !g.final ? '' : (id === g.winner ? 'right' : 'wrong');
+      return `<div class="pick-line ${cls}">${logoImg(id)} <b>${esc(teamName(id))}</b>: ${groups[id].map(esc).join(', ')}</div>`;
+    });
     return `<div class="picked-by">
       <div class="label">WHO PICKED WHOM</div>
       ${lines.length ? lines.join('') : '<div class="note">No picks yet.</div>'}
@@ -295,15 +300,16 @@
       const slot = (team, feeder) => team
         ? `<div class="team ${g.final && g.winner === team ? 'won' : ''}">${logoImg(team)}<span>${teamLabel(team)}</span></div>`
         : `<div class="team pending-slot">Winner of ${esc(gameName(feeder))}</div>`;
-      const result = g.final ? `<div class="result">FINAL: ${esc(g.resultText)}</div>` : '';
+      const finalTeam = id => `<div class="team ${id === g.winner ? 'won' : 'lost'}">${logoImg(id)}<span>${teamLabel(id)}</span><span class="score">${g.scores[id]}</span></div>`;
+      const teamRows = g.final && Object.keys(g.scores).length
+        ? [g.winner, ...Object.keys(g.scores).filter(id => id !== g.winner)].map(finalTeam).join('')
+        : slot(g.teamA, g.feederA) + slot(g.teamB, g.feederB);
       html += `<div class="panel game">
         <div class="bowl-logo">${bowlLogo(g)}</div>
         <div>
           <div class="bowl-name">${esc(g.bowlName)}</div>
           <div class="kick">${fmtTime(g.kickoff)}</div>
-          ${slot(g.teamA, g.feederA)}
-          ${slot(g.teamB, g.feederB)}
-          ${result}
+          ${teamRows}
           ${pickedByHTML(g)}
         </div></div>`;
     });
@@ -339,6 +345,12 @@
     $('app').innerHTML = html;
   }
 
+  function finalLine(g) {
+    return [g.winner, ...Object.keys(g.scores).filter(id => id !== g.winner)]
+      .filter(id => g.scores[id] !== undefined)
+      .map(id => `${esc(teamName(id))} ${g.scores[id]}`).join(' – ');
+  }
+
   function detailHTML(e) {
     if (!DATA.revealed) return '<div class="note">Picks are hidden until the reveal.</div>';
     const status = {
@@ -359,7 +371,7 @@
       return `<div class="pick-card ${cls}">
         <div class="pick-head"><b>${esc(g.bowlName)}</b><span class="badge">${word}</span></div>
         <div class="chips">${chip(p.a, p)}${chip(p.b, p)}</div>
-        ${g.final ? `<div class="res">Final: ${esc(g.resultText)}</div>` : ''}
+        ${g.final ? `<div class="res">Final: ${finalLine(g)}</div>` : ''}
       </div>`;
     }).join('') + '</div>';
   }
